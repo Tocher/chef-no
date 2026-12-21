@@ -85,6 +85,7 @@ kbd{font:700 16px Rubik,sans-serif;min-width:38px;height:34px;display:inline-gri
       <div class="row">
         <button class="btn" id="r-next">Дальше</button>
         <button class="btn ghost" id="r-again">Ещё раз</button>
+        <button class="btn ghost" id="r-slow" hidden>Помедленнее</button>
         <button class="btn ghost" id="r-menu">Меню</button>
       </div>
     </div>
@@ -111,7 +112,7 @@ kbd{font:700 16px Rubik,sans-serif;min-width:38px;height:34px;display:inline-gri
     <p class="foot">Пластилиновая графика сгенерирована через Codex, звук нарисован кодом. Звёзды и открытые уровни хранятся в этом браузере.</p>
   </aside>
 </main>
-<script src="art/packs.js?v=4"></script>
+<script src="art/packs.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -128,12 +129,30 @@ const P=(x,y,z)=>{const s=U0*CAMD/Math.max(0.3,z+CAMD);return{x:W/2+x*s,y:HY+(CA
 const FPAL={wall:'#23585c',line:'#2c686d',floor:'#102626',wood:'#cf9052',woodD:'#94592b',scarf:'#d8402c',stache:'#3a2215',lamp:'255,205,120',skin:'#efc29a'};
 const PACK='clay';
 const LEVELS=[
- {name:'Кухня',sub:'Только тесак — разомнись',bpm:96,secs:30,dist:200,mix:{chop:1},gap:[2.5,2],intro:['chop'],root:0},
- {name:'Кладовая',sub:'Шеф подрезает — прыгай',bpm:100,secs:34,dist:240,mix:{chop:3,sweep:2},gap:[2.5,1.5],intro:['sweep'],root:-2},
- {name:'Горячий цех',sub:'Взмахи ножом — пригибайся',bpm:106,secs:38,dist:280,mix:{chop:3,sweep:2,slash:2},gap:[2.5,1.5],intro:['slash'],root:3},
- {name:'Пекарня',sub:'Скалка и двойная рубка',bpm:110,secs:42,dist:320,mix:{chop:3,sweep:1,slash:1,pin:2,double:2},gap:[2,1.5],intro:['pin','double'],root:-4},
- {name:'Логово шефа',sub:'Шеф в ярости. Всё сразу',bpm:116,secs:48,dist:400,mix:{chop:3,sweep:2,slash:2,pin:2,double:2,combo:2},gap:[2,1],intro:['combo'],root:1,boss:true}
+ {name:'Кухня',sub:'Только тесак — разомнись',bpm:96,secs:30,dist:200,types:'c',diff:[1,2],gap:[1.5,0.5],intro:['cP'],root:0},
+ {name:'Кладовая',sub:'Шеф подрезает — прыгай',bpm:100,secs:34,dist:240,types:'cw',diff:[1,3],gap:[1.5,0],intro:['w','w'],root:-2},
+ {name:'Горячий цех',sub:'Взмахи ножом — пригибайся',bpm:104,secs:38,dist:280,types:'cws',diff:[2,3],gap:[1,0],intro:['s','s'],root:3},
+ {name:'Пекарня',sub:'Скалка и двойная рубка',bpm:108,secs:42,dist:320,types:'cwspd',diff:[2,4],gap:[0.5,0],intro:['p','d'],root:-4},
+ {name:'Логово шефа',sub:'Шеф в ярости. Всё сразу',bpm:112,secs:48,dist:400,types:'cwspdk',diff:[3,5],gap:[1,0],intro:['k'],root:1,boss:true}
 ];
+// Attack phrases, authored instead of random: [difficulty 1-5, "beat:code ...", label for a new combination].
+// codes: cP chop on the dumpling's lane, cX chop on another lane, d double chop (one free lane), k combo of three chops,
+// w sweep (jump), s slash (duck), p rolling pin (jump, twice the warning). Beats count from the phrase start.
+const LEAD=2;
+const PH=[
+ [1,'0:cP'],[1,'0:cX'],[2,'0:cP 2:cP'],[2,'0:cX 1:cP'],[3,'0:cP 1:cP'],[3,'0:cP 1:cP 2:cP'],
+ [1,'0:w'],[2,'0:cP 2:w'],[2,'0:w 2:cP'],[3,'0:cP 1:w'],[3,'0:w 2:w'],
+ [1,'0:s'],[2,'0:s 2:w'],[2,'0:w 2:s'],[3,'0:s 1:cP'],[3,'0:w 1.5:s'],[3,'0:cP 1:s'],
+ [2,'0:p'],[3,'0:p 1:cP'],[4,'0:p 1.5:s'],[4,'0:p 0.5:cP 1.5:cP'],
+ [2,'0:d'],[3,'0:d 2:d'],[3,'0:d 2:w'],[4,'0:d 1:s'],[4,'0:d 1:d'],
+ [3,'0:k'],[4,'0:k 3:w'],[5,'0:k 2.5:s'],
+ [5,'0:cP 0:s','Рубка и взмах разом — вбок и пригнись'],[5,'0:cP 0:w','Рубка и подрез разом — вбок и прыгай'],[5,'0:cP 1:cP 2:w']
+].map(([d,src,lab])=>({d,lab,ev:src.split(' ').map(x=>{const[o,c]=x.split(':');return[+o,c];})}));
+const codeType=c=>({c:'chop',d:'double',k:'combo',p:'pin',w:'sweep',s:'slash'})[c[0]];
+const evEnd=c=>c[0]==='p'?2*LEAD:c[0]==='k'?LEAD+1:LEAD;
+const seenPh={},fails={};
+let touched=false; // vibrate only for touch play (browsers block it before the first tap anyway)
+const buzz=p=>{if(!touched)return;try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}};
 const LABEL={chop:'Рубка — уйди вбок',double:'Двойная рубка — ищи свободную дорожку',combo:'Серия — беги за ножом',sweep:'Подрез — прыгай ↑',slash:'Взмах — пригнись ↓',pin:'Скалка — прыгай ↑'};
 const DCOL=['#2f6b3a','#6b3a1f','#8a1f1f','#c48a1a','#3a4f7a','#5b2a5e'];
 const DECOR_H={bottle:1.0,jar:0.6,bowl:0.4,mill:0.9,cup:0.4};
@@ -198,12 +217,13 @@ try{Object.assign(best,JSON.parse(localStorage.getItem('chef-no-v3')||'{}'));}ca
 function save(){try{localStorage.setItem('chef-no-v3',JSON.stringify(best));}catch(e){}}
 const unlocked=i=>i===0||(best['L'+i]||0)>0;
 function decor(z){const side=Math.random()<0.5?-1:1,k=['bottle','bottle','jar','bowl','mill','cup'];return{z,x:side*(1.72+Math.random()*0.12),k:k[rnd(k.length)],c:DCOL[rnd(DCOL.length)],h:0.75+Math.random()*0.45};}
-function mk(li,state){
+function mk(li,state,assist){
  const L=Object.assign({},LEVELS[li],{pal:FPAL,id:'L'+(li+1),step:12}),pk=PK[PACK]||null,dec=[];
+ if(assist)L.bpm=Math.round(L.bpm*0.9);
  const lv=pk?pk.levels[Math.min(li,pk.levels.length-1)]:null;
  for(let z=-1.2;z<Z0-0.6;z+=0.9+Math.random()*0.9)dec.push(decor(z));
  if(pk){const hm=pk.m.hero;makeSamp(clamp(2*hm.bodyH/hm.bodyW,0.5,1.4));}else makeSamp(0.95);
- return{li,L,pk,lv,state,t:0,lseen:{},intro:L.intro.slice(),beat:0,half:-1,bpm:L.bpm,prog:0,zc:Z0,atk:[],next:4,count:0,fx:[],pops:[],msg:null,near:0,hits:0,scroll:0,decor:dec,shake:0,slow:0,flash:0,finT:0,overT:0,
+ return{li,L,pk,lv,state,assist:!!assist,t:0,lseen:{},intro:L.intro.slice(),introT:new Set(L.intro.map(codeType)),q:[],lastPh:null,stop:0,landT:-9,duckIn:-9,duckOut:-9,dk0:0,beat:0,half:-1,bpm:L.bpm,prog:0,zc:Z0,atk:[],next:4,count:0,fx:[],pops:[],msg:null,near:0,hits:0,scroll:0,decor:dec,shake:0,slow:0,flash:0,finT:0,overT:0,
   cuts:[],flat:1,integ:1,lane:0,x:0,jumpT:-1,jumpStart:-9,duck:0,duckT:-9,duckHeld:false,duckUntil:0,left:{'-1':-9,'0':-9,'1':-9},hurtT:-9,sweatT:-9,mood:0,pulse:0,base:0,baseT:0,flags:{},hp:{x:W/2,y:H*0.8,R:30},pose:'idle',poseT:0};
 }
 const jumpH=()=>{if(G.jumpT<0)return 0;const u=G.jumpT/JUMP;return 1.3*4*u*(1-u);};
@@ -211,36 +231,61 @@ function banner(text){G.msg={text,t:0};}
 function pop(text,col,x,y,big){G.pops.push({text,col,x:x??G.hp.x,y:y??G.hp.y-G.hp.R*1.7,t:0,big});}
 const faceY=()=>G.pk?CHEF_H*0.48:4.0;
 
-function pick(mix){let tot=0;for(const k in mix)tot+=mix[k];let r=Math.random()*tot;for(const k in mix){r-=mix[k];if(r<=0)return k;}return 'chop';}
-function spawn(b){
- const g=G,L=g.L,lanes=[-1,0,1],hl=g.lane;let type=pick(L.mix),last=b+2;
- if(g.intro.length&&g.count>0)type=g.intro.shift();else if(g.count===0)type='chop';
+function pickPhrase(){
+ const g=G,L=g.L,tg=Math.round(lerp(L.diff[0],L.diff[1],g.prog));
+ const ok=PH.filter(p=>p.ev.every(e=>L.types.includes(e[1][0])));
+ let pool=ok.filter(p=>p.d<=tg&&p.d>=tg-1&&p!==g.lastPh);
+ if(!pool.length)pool=ok.filter(p=>p.d<=tg&&p!==g.lastPh);
+ if(!pool.length)pool=ok;
+ return g.lastPh=pool[rnd(pool.length)];
+}
+function queuePhrase(b){
+ const g=G,L=g.L;
+ const ph=g.count===0?{ev:[[0,'cP']]}:g.intro.length?{ev:[[0,g.intro.shift()]]}:pickPhrase();
+ let end=0;
+ ph.ev.forEach(([o,c],i)=>{g.q.push({at:b+o,c,lab:i===0&&ph.lab&&!seenPh[ph.lab]?ph.lab:null});end=Math.max(end,o+evEnd(c));});
+ if(ph.lab)seenPh[ph.lab]=1;
+ const gap=Math.round(lerp(L.gap[0],L.gap[1],g.prog)*2)/2+(g.assist?0.5:0);
+ g.next=b+Math.max(1.5,end-LEAD+2+gap);g.count++;
+}
+function spawnEv(code,b,lab){
+ const g=G,lanes=[-1,0,1],hl=g.lane,k=code[0],type=codeType(code);
  const add=o=>{const a=Object.assign({start:b,done:false,st:0},o);g.atk.push(a);return a;};
  let a;
- if(type==='chop')a=add({type,lane:g.count===0||Math.random()<0.7?hl:lanes[rnd(3)],strike:b+2});
- else if(type==='double'){const safe=lanes.filter(l=>l!==hl)[rnd(2)];for(const l of lanes)if(l!==safe)a=add({type:'chop',lane:l,strike:b+2});}
- else if(type==='combo'){const seq=Math.random()<0.5?[-1,0,1]:[1,0,-1];seq.forEach((l,i)=>{a=add({type:'chop',lane:l,strike:b+2+i*0.5});});last=b+3;}
- else if(type==='pin'){a=add({type,strike:b+4,z0:g.zc-0.3});last=b+4;}
- else a=add({type,strike:b+2,side:Math.random()<0.5?-1:1});
+ if(k==='c'){const m=code[1],lane=m==='X'?lanes.filter(l=>l!==hl)[rnd(2)]:m==='L'?-1:m==='R'?1:m==='C'?0:hl;a=add({type:'chop',lane,strike:b+LEAD});}
+ else if(k==='d'){const safe=lanes.filter(l=>l!==hl)[rnd(2)];for(const l of lanes)if(l!==safe)a=add({type:'chop',lane:l,strike:b+LEAD});}
+ else if(k==='k'){const seq=Math.random()<0.5?[-1,0,1]:[1,0,-1];seq.forEach((l,i)=>{const c=add({type:'chop',lane:l,strike:b+LEAD+i*0.5});if(!i)a=c;});}
+ else if(k==='p')a=add({type:'pin',strike:b+2*LEAD,z0:g.zc-0.3});
+ else a=add({type,strike:b+LEAD,side:Math.random()<0.5?-1:1});
  g.lseen[type]=(g.lseen[type]||0)+1;
- if((L.intro.includes(type)&&g.lseen[type]<=2)||!seen[type])a.label=LABEL[type];
- seen[type]=1;
- SFX.tick();g.count++;
- const gap=Math.round(lerp(L.gap[0],L.gap[1],g.prog)*2)/2;
- g.next=Math.max(b+1,Math.ceil(last+gap-2));
+ if(lab)a.label=lab;else if((g.introT.has(type)&&g.lseen[type]<=2)||!seen[type])a.label=LABEL[type];
+ seen[type]=1;SFX.tick();
 }
 function onHalf(n){
- const g=G;if(n%2){SFX.hat();return;}
- const b=n/2;g.pulse=1;SFX.kick();if(b%2===1)SFX.snare();if(b>=4)SFX.bass(b);
- if(b===2)banner('Беги!');
- if(b>=g.next&&g.prog<0.96)spawn(b);
+ const g=G,bh=n/2;
+ if(n%2)SFX.hat();else{g.pulse=1;SFX.kick();if(bh%2===1)SFX.snare();if(bh>=4)SFX.bass(bh);if(bh===2)banner(g.assist?'Беги! Темп −10%':'Беги!');}
+ if(bh>=4&&bh>=g.next&&g.prog<0.96)queuePhrase(bh);
+ for(const e of g.q)if(e.at<=bh){e.done=1;spawnEv(e.c,e.at,e.lab);}
+ g.q=g.q.filter(e=>!e.done);
 }
+// a hit is decided by what the player has already input (target lane, jump or duck started), and a late input
+// within GRACE seconds after the strike still dodges, as a near miss
+const GRACE=0.07;
+function judge(a){
+ const g=G;
+ if(a.type==='chop')return g.lane===a.lane;
+ if(a.type==='sweep'||a.type==='pin')return!(jumpH()>0.3||(g.jumpT>=0&&g.jumpT<0.12));
+ return!(g.duck>=0.55||((g.duckHeld||g.t<g.duckUntil)&&jumpH()<0.25));
+}
+function nearOf(a){const g=G;if(a.type==='chop')return g.t-g.left[a.lane]<0.35;if(a.type==='slash')return g.t-g.duckT<0.32;return g.t-g.jumpStart<0.32;}
 function strike(a){
- const g=G;a.done=true;a.st=g.t;let hit=false,near=false;
- if(a.type==='chop'){hit=Math.abs(g.x-a.lane)<0.5;near=!hit&&g.t-g.left[a.lane]<0.35;SFX.chop();g.shake=Math.max(g.shake,0.45);sparks(a.lane);}
- else if(a.type==='sweep'||a.type==='pin'){const air=jumpH()>0.3;hit=!air;near=air&&g.t-g.jumpStart<0.32;a.type==='pin'?SFX.roll():SFX.whoosh();}
- else if(a.type==='slash'){hit=g.duck<0.55;near=!hit&&g.t-g.duckT<0.32;SFX.whoosh();}
- if(hit)hurt(a.type);else if(near)nearMiss();
+ const g=G;a.done=true;a.st=g.t;
+ if(a.type==='chop'){SFX.chop();g.shake=Math.max(g.shake,0.45);sparks(a.lane);}else if(a.type==='pin')SFX.roll();else SFX.whoosh();
+ if(judge(a))a.pend=g.t+GRACE;else if(nearOf(a))nearMiss();
+}
+function resolvePend(){
+ const g=G;
+ for(const a of g.atk)if(a.pend){if(!judge(a)){a.pend=0;nearMiss();}else if(g.t>=a.pend){a.pend=0;if(g.state==='play')hurt(a.type);}}
 }
 function addCut(type){
  const g=G,tl=(Math.random()-0.5)*0.5;let n;
@@ -254,7 +299,7 @@ function addCut(type){
 }
 function updateBase(){let my=-1;for(const p of G.cuts.length?SAMP:[])if(keepP(p,G.cuts))my=Math.max(my,p[1]);G.baseT=G.cuts.length?Math.max(0,-my-0.03):0;}
 function hurt(type){
- const g=G,before=g.integ;g.hits++;g.hurtT=g.t;g.mood=1;g.shake=1;g.flash=0.3;
+ const g=G,before=g.integ;g.hits++;g.hurtT=g.t;g.mood=1;g.shake=1;g.flash=0.3;g.stop=0.09;buzz(45);
  let cut=null;
  if(type==='pin')g.flat*=0.8;else cut=addCut(type);
  g.integ=kept(g.cuts)/SAMP.length*g.flat;updateBase();
@@ -262,9 +307,9 @@ function hurt(type){
  const n=cut?cut.n:[0,-1];
  g.fx.push({k:'chunk',x:g.hp.x+n[0]*g.hp.R*0.6,y:g.hp.y-g.hp.R*0.5,vx:n[0]*260+(Math.random()-0.5)*80,vy:-260-Math.random()*120,r:0,vr:(Math.random()-0.5)*14,s:g.hp.R*0.45,life:1.2,side:n[0]<0?0:1});
  SFX.hit();
- if(g.integ<0.2){g.state='over';g.overT=0;SFX.lose();for(let i=0;i<14;i++)g.fx.push({k:'chunk',x:g.hp.x,y:g.hp.y-g.hp.R*0.4,vx:(Math.random()-0.5)*520,vy:-200-Math.random()*300,r:0,vr:(Math.random()-0.5)*16,s:g.hp.R*(0.15+Math.random()*0.2),life:1.6,side:rnd(2)});}
+ if(g.integ<0.2){g.state='over';g.overT=0;SFX.lose();buzz([60,50,140]);fails[g.li]=(fails[g.li]||0)+1;for(let i=0;i<14;i++)g.fx.push({k:'chunk',x:g.hp.x,y:g.hp.y-g.hp.R*0.4,vx:(Math.random()-0.5)*520,vy:-200-Math.random()*300,r:0,vr:(Math.random()-0.5)*16,s:g.hp.R*(0.15+Math.random()*0.2),life:1.6,side:rnd(2)});}
 }
-function nearMiss(){const g=G;g.near++;g.slow=0.3;g.sweatT=g.t;pop('На волоске!','#ffd34d');SFX.near();}
+function nearMiss(){const g=G;g.near++;g.slow=0.3;g.sweatT=g.t;g.stop=Math.max(g.stop,0.04);buzz(15);pop('На волоске!','#ffd34d');SFX.near();}
 function sparks(lane){const g=G,c=P(lane,0,0.2);for(let i=0;i<10;i++){const a=-Math.PI*(0.1+Math.random()*0.8);g.fx.push({k:'spark',x:c.x+(Math.random()-0.5)*c.s*0.8,y:c.y,vx:Math.cos(a)*(200+Math.random()*260),vy:Math.sin(a)*(200+Math.random()*260),life:0.35});}}
 
 /* ---------- input ---------- */
@@ -279,7 +324,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(KEYS[e.code]==='D'&&G)G.duckHeld=false;});
 let sw=null;
-cv.addEventListener('pointerdown',e=>{if(!G||G.state!=='play')return;sw={x:e.clientX,y:e.clientY,id:e.pointerId,done:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touched=true;if(!G||G.state!=='play')return;sw={x:e.clientX,y:e.clientY,id:e.pointerId,done:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!sw||sw.done||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)<Math.max(22,W*0.06))return;sw.done=true;if(Math.abs(dx)>Math.abs(dy))act(dx<0?'L':'R');else act(dy<0?'U':'D');});
 const endSw=()=>{sw=null;};
 cv.addEventListener('pointerup',endSw);cv.addEventListener('pointercancel',endSw);
@@ -288,7 +333,7 @@ cv.addEventListener('pointerup',endSw);cv.addEventListener('pointercancel',endSw
 const stars=n=>[1,2,3].map(i=>i<=n?'★':'<i>★</i>').join('');
 function ov(id){for(const o of['menu','res','pause'])$(o).hidden=o!==id;$('b-pause').hidden=!(G&&G.state==='play'&&!id);}
 function renderMenu(){$('lvls').innerHTML=LEVELS.map((l,i)=>{const op=unlocked(i);return`<button class="lv" data-i="${i}"${op?'':' disabled'}><img src="art/${PACK}/thumb-${i+1}.webp" alt=""><span><b>${i+1}. ${l.name}</b><small>${op?l.sub:'Пройди «'+LEVELS[i-1].name+'»'}</small></span>${op?`<span class="st">${stars(best['L'+(i+1)]||0)}</span>`:'<span class="lk">закрыто</span>'}</button>`;}).join('');showLoad();}
-function start(i){ain();G=mk(i,'play');banner(G.L.boss?'Шеф в ярости!':G.L.name);ov(null);}
+function start(i,assist){ain();G=mk(i,'play',assist);banner(G.L.boss?'Шеф в ярости!':G.L.name);ov(null);}
 function toMenu(){renderMenu();G=mk(lastOpen(),'menu');ov('menu');}
 function togglePause(){if(!G)return;if(G.state==='play'){G.state='paused';ov('pause');}else if(G.state==='paused'){G.state='play';ov(null);}}
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;};
@@ -298,19 +343,21 @@ function showRes(won,st){
  $('r-title').textContent=won?(lastL?'Шеф повержен окончательно!':'Бонк! Шеф повержен'):'Фарш.';
  const nx=$('r-next');nx.hidden=!won||lastL;if(!nx.hidden)nx.textContent='Дальше: '+LEVELS[g.li+1].name;
  $('r-again').className=won&&!lastL?'btn ghost':'btn';
+ $('r-slow').hidden=won||g.assist||(fails[g.li]||0)<3;
  $('r-stars').innerHTML=won?[1,2,3].map(i=>`<span class="${i<=st?'on':''}">★</span>`).join(''):'';
  $('r-stars').hidden=!won;
  let line;
  if(!won)line=`Шеф всё-таки слепил ужин. Пройдено ${Math.round(g.prog*100)}% пути`+(g.near?`, «на волоске» ×${g.near}.`:'.');
- else{const q=st===3?'Шефу не досталось ни крошки. Ужин отменяется.':st===2?`Шеф собрал обрезки: ${cuts} ${plural(cuts,'кусочек','кусочка','кусочков')}. Хватит на один укус.`:'Добежали, но едва. Шеф уже греет сковородку.';line=`Целость ${pct}%`+(g.near?` · «на волоске» ×${g.near}`:'')+`. ${q}`;}
+ else{const full=pc=>pc>=85?3:pc>=60?2:1,q0=full(pct),q=g.assist&&q0===3?'Целёхонький! Без замедления было бы три звезды.':q0===3?'Шефу не досталось ни крошки. Ужин отменяется.':q0===2?`Шеф собрал обрезки: ${cuts} ${plural(cuts,'кусочек','кусочка','кусочков')}. Хватит на один укус.`:'Добежали, но едва. Шеф уже греет сковородку.';line=`Целость ${pct}%`+(g.near?` · «на волоске» ×${g.near}`:'')+(g.assist?' · темп −10%, максимум ★★':'')+`. ${q}`;}
  $('r-line').textContent=line;
  ov('res');
 }
-function win(){const g=G,pc=Math.round(g.integ*100),st=pc>=85?3:pc>=60?2:1;best[g.L.id]=Math.max(best[g.L.id]||0,st);save();SFX.win();showRes(true,st);}
+function win(){const g=G,pc=Math.round(g.integ*100),st=Math.min(g.assist?2:3,pc>=85?3:pc>=60?2:1);fails[g.li]=0;best[g.L.id]=Math.max(best[g.L.id]||0,st);save();SFX.win();showRes(true,st);}
 function lastOpen(){let i=0;while(i<LEVELS.length-1&&unlocked(i+1))i++;return i;}
 $('lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)start(+b.dataset.i);});
 $('r-next').addEventListener('click',()=>start(Math.min(G.li+1,LEVELS.length-1)));
-$('r-again').addEventListener('click',()=>start(G.li));
+$('r-again').addEventListener('click',()=>start(G.li,G.assist));
+$('r-slow').addEventListener('click',()=>start(G.li,true));
 $('r-menu').addEventListener('click',toMenu);
 $('p-go').addEventListener('click',togglePause);
 $('p-menu').addEventListener('click',toMenu);
@@ -321,12 +368,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.state
 /* ---------- update ---------- */
 function step(rdt){
  const g=G;if(g.state==='paused')return;
+ if(g.stop>0){g.stop-=rdt;g.shake*=Math.exp(-rdt*3);return;} // hit-stop: the world freezes for a beat of a frame
  g.slow=Math.max(0,g.slow-rdt);
  const dt=rdt*(g.slow>0?0.35:1);
  g.t+=dt;g.pulse*=Math.exp(-dt*6);g.shake*=Math.exp(-dt*8);g.flash=Math.max(0,g.flash-rdt);g.mood=Math.max(0,g.mood-dt);
  g.x+=(g.lane-g.x)*Math.min(1,dt*20);
- if(g.jumpT>=0){g.jumpT+=dt;if(g.jumpT>=JUMP)g.jumpT=-1;}
+ if(g.jumpT>=0){g.jumpT+=dt;if(g.jumpT>=JUMP){g.jumpT=-1;g.landT=g.t;}}
  const dk=(g.duckHeld||g.t<g.duckUntil)&&g.jumpT<0?1:0;
+ if(dk&&!g.dk0)g.duckIn=g.t;else if(!dk&&g.dk0)g.duckOut=g.t;g.dk0=dk;
  g.duck+=(dk-g.duck)*Math.min(1,dt*28);
  g.base+=(g.baseT-g.base)*Math.min(1,dt*12);
  if(g.state==='play'){
@@ -335,14 +384,15 @@ function step(rdt){
   g.beat+=dt*g.bpm/60;
   while(Math.floor(g.beat*2)>g.half){g.half++;onHalf(g.half);}
   for(const a of g.atk)if(!a.done&&g.beat>=a.strike&&g.state==='play')strike(a);
+  resolvePend();
   if(g.prog>0.5&&!g.flags.h){g.flags.h=1;banner('Шеф ускоряется!');}
   if(g.prog>0.85&&!g.flags.e){g.flags.e=1;banner('Последний рывок!');}
-  if(g.state==='play'&&g.prog>=1&&!g.atk.some(a=>!a.done)){g.state='finale';g.finT=0;g.lane=Math.round(g.x);$('b-pause').hidden=true;}
+  if(g.state==='play'&&g.prog>=1&&!g.q.length&&!g.atk.some(a=>!a.done||a.pend)){g.state='finale';g.finT=0;g.lane=Math.round(g.x);$('b-pause').hidden=true;}
  }
  g.atk=g.atk.filter(a=>!a.done||g.t-a.st<0.8);
  if(g.state==='finale'){
   g.finT+=dt;
-  if(g.finT>=1&&!g.flags.bonk){g.flags.bonk=1;SFX.bonk();g.shake=1.2;const f=P(0,faceY(),g.zc);pop('Бонк!','#ffd34d',f.x,f.y-f.s*1.6,true);}
+  if(g.finT>=1&&!g.flags.bonk){g.flags.bonk=1;SFX.bonk();g.shake=1.2;g.stop=0.12;buzz([30,40,90]);const f=P(0,faceY(),g.zc);pop('Бонк!','#ffd34d',f.x,f.y-f.s*1.6,true);}
   if(g.finT>=2.5&&!g.flags.win){g.flags.win=1;win();}
  }
  if(g.state==='over'){g.overT+=dt;if(g.overT>1.3&&!g.flags.res){g.flags.res=1;$('b-pause').hidden=true;showRes(false);}}
@@ -445,11 +495,19 @@ function drawCounterTex(lv){
 // stop-motion: frames change on 12 fps steps, the model "boils" (tiny hand-made jitter) on twos
 const hsh=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};
 function boil(k,amt){const g=G;if(RM||!g.pk||!g.L.step)return 0;return(hsh(k,Math.floor(g.t*6))-0.5)*2*amt;}
+// pose timeline of one attack: anticipation -> smear -> impact -> recovery (stop-motion in-betweens)
 function atkPose(g,a,rec){
- const d=a.type==='chop'?(a.lane<0?-1:1):(a.side||1);
- if(a.type==='chop'){const p=clamp((g.beat-a.start)/(a.strike-a.start));return{pose:rec?'chop':p<0.35?'windup':'raise',flip:d<0,a};}
- if(a.type==='sweep'||a.type==='slash')return{pose:rec?'swing':'knife',flip:d<0,a};
- return{pose:'push',flip:false,a};
+ const fl=(a.type==='chop'?(a.lane<0?-1:1):(a.side||1))<0;
+ if(rec){
+  const rt=g.t-a.st;
+  if(a.type==='chop')return rt<0.16?{pose:'chop',flip:fl,a}:rt<0.5?{pose:'stuck',flip:fl,a}:null;
+  if(a.type==='sweep'||a.type==='slash')return rt<0.09?{pose:'slice',flip:fl,a}:rt<0.32?{pose:'swing',flip:fl,a}:null;
+  return null;
+ }
+ const p=clamp((g.beat-a.start)/(a.strike-a.start)),tts=(a.strike-g.beat)*60/g.bpm;
+ if(a.type==='chop')return{pose:tts<0.09?'smear':p<0.35?'windup':'raise',flip:fl,a};
+ if(a.type==='sweep'||a.type==='slash')return{pose:'knife',flip:fl,a};
+ return p<0.12?{pose:'pinready',flip:false,a}:p<0.45?{pose:'push',flip:false,a}:null;
 }
 function chefState(){
  const g=G,calm=g.L.boss?'angry':'idle';
@@ -457,14 +515,15 @@ function chefState(){
  if(g.state==='over')return{pose:'laugh',flip:false};
  if(g.state!=='play')return{pose:calm,flip:false};
  let imm=null,rec=null;
- for(const a of g.atk){if(!a.done){if(!imm||a.strike<imm.strike)imm=a;}else if(g.t-a.st<0.3){if(!rec||a.st>rec.st)rec=a;}}
- if(rec)return atkPose(g,rec,true);
- if(g.t-g.sweatT<0.6)return{pose:'surprise',flip:false};
- if(imm)return atkPose(g,imm,false);
+ for(const a of g.atk){if(!a.done){if(!imm||a.strike<imm.strike)imm=a;}else if(g.t-a.st<0.5){if(!rec||a.st>rec.st)rec=a;}}
+ const tts=imm?(imm.strike-g.beat)*60/g.bpm:9;
+ if(rec&&tts>0.3){const r=atkPose(g,rec,true);if(r)return r;}
+ if(g.t-g.sweatT<0.6&&tts>0.45)return{pose:'surprise',flip:false};
+ if(imm){const r=atkPose(g,imm,false);if(r)return r;}
  if(g.mood>0)return{pose:'laugh',flip:false};
  return{pose:calm,flip:false};
 }
-const POSE_FB={windup:'raise',surprise:'idle',angry:'idle'};
+const POSE_FB={windup:'raise',surprise:'idle',angry:'idle',smear:'raise',stuck:'chop',slice:'swing',pinready:'push'};
 const POSE_ALT={idle:['idle2',0.55],laugh:['laugh2',0.17],dizzy:['dizzy2',0.25],angry:['angry2',0.3]};
 function drawChefSprite(){
  const g=G,pk=g.pk,cm=pk.m.chef,b=P(0,0,g.zc),s=b.s,T=ta();
@@ -534,7 +593,7 @@ function drawChef(){
  ctx.restore();
  if(dizzy){ctx.fillStyle='#ffd34d';for(let i=0;i<3;i++){const a=g.t*4+i*2.1;star(Math.cos(a)*1.25,-4.95+Math.sin(a)*0.25,0.2);}}
  let L=[-1.75,-0.35],R=[1.75,-0.35],tool=null;
- const cs=chefState(),a=cs.a;
+ const cs=Object.assign({},chefState()),a=cs.a;cs.pose={windup:'raise',smear:'raise',stuck:'chop',slice:'swing',pinready:'push'}[cs.pose]||cs.pose;
  if(a){
   const d=cs.flip?-1:1,set=xy=>{if(d<0)L=xy;else R=xy;return xy;};
   if(cs.pose==='chop')tool={k:'down',h:set([d*0.95,-0.7])};
@@ -624,7 +683,8 @@ function drawBlades(){
 }
 function pinZ(a){const g=G;if(!a.done)return a.z0*(1-clamp((g.beat-a.start)/(a.strike-a.start)));return-(g.t-a.st)*a.z0/((a.strike-a.start)*60/g.bpm);}
 function drawPin(a){
- const g=G,pk=g.pk,z=pinZ(a);if(z<-1.4)return;const r=0.3,L=P(-1.55,r,z),R=P(1.55,r,z),rad=r*L.s,c=P(0,0,z);
+ const g=G,pk=g.pk,z=pinZ(a);if(z<-1.4)return;
+ if(!a.done&&pk&&pk.chef.pinready&&(g.beat-a.start)/(a.strike-a.start)<0.12)return;const r=0.3,L=P(-1.55,r,z),R=P(1.55,r,z),rad=r*L.s,c=P(0,0,z);
  ctx.fillStyle='rgba(30,10,0,.25)';ctx.beginPath();ctx.ellipse(c.x,c.y,(R.x-L.x)*0.55,rad*0.35,0,0,TAU);ctx.fill();
  if(pk&&pk.props.pin){const m=P(0,r+Math.abs(Math.sin(z*3))*0.03,z);spr(pk,'props','pin',m.x,m.y,4.1*m.s/propW(pk,'pin'));return;}
  const hl=P(-2.05,r,z),hr=P(2.05,r,z);ctx.fillStyle='#b98447';rr(hl.x,L.y-rad*0.4,L.x-hl.x,rad*0.8,rad*0.3);ctx.fill();rr(R.x,R.y-rad*0.4,hr.x-R.x,rad*0.8,rad*0.3);ctx.fill();
@@ -660,17 +720,20 @@ const RUN_Y=[0,0.035,0.085,0.055];
 function heroState(){
  const g=G;
  if(g.state==='over')return'dead';
- if(g.t-g.hurtT<0.6)return'hurt';
+ const ht=g.t-g.hurtT;if(ht<0.075)return'hit';if(ht<0.6)return'hurt';
  if(g.state==='finale'){const t=g.finT;return t<0.35?'squash':t<1.05?'win':'idle';}
- if(g.duck>0.5)return'squash';
- if(g.jumpT>=0)return'jump';
+ if(g.dk0)return g.t-g.duckIn<0.075?'crouch':'squash';
+ if(g.t-g.duckOut<0.075)return'crouch';
+ if(g.jumpT>=0){const u=g.jumpT/JUMP;return u<0.12?'run2':u<0.5?'jump':'fall';}
+ if(g.t-g.landT<0.09)return'land';
  if(g.t-g.sweatT<0.5)return'phew';
  if(g.state==='play')return'run'+(1+Math.floor(g.t*12)%4);
  return'idle';
 }
+const HERO_FB={hit:'hurt',fall:'jump',land:'run1',crouch:'idle'};
 function heroPos(){
  const g=G,T=ta();let x=g.x,y=jumpH(),z=0,rot=(g.lane-g.x)*0.35,sq=1;
- if(g.state==='play'&&g.jumpT<0&&g.duck<0.1)y+=g.pk&&g.pk.hero.run1?RUN_Y[Math.floor(g.t*12)%4]:Math.abs(Math.sin(T*10))*0.07;
+ if(g.state==='play'&&g.jumpT<0&&g.duck<0.1&&g.t-g.landT>=0.09&&g.t-g.duckOut>=0.075)y+=g.pk&&g.pk.hero.run1?RUN_Y[Math.floor(g.t*12)%4]:Math.abs(Math.sin(T*10))*0.07;
  if(g.state==='menu')y+=Math.abs(Math.sin(T*4))*0.05;
  if(g.state==='finale'){
   const t=g.finT,zc=g.zc,fy=faceY();
@@ -688,10 +751,10 @@ function drawHero(){
  ctx.fillStyle='rgba(25,8,0,.3)';ctx.beginPath();ctx.ellipse(gp.x,gp.y,Math.max(R*0.25,R*(1.05-h.y*0.18)),Math.max(R*0.06,R*0.2*(1-h.y*0.15)),0,0,TAU);ctx.fill();
  const pk=g.pk;
  let state=heroState();
- if(pk&&!pk.hero[state])state=state==='squash'||state==='hurt'||state==='dead'?state:'idle';
+ if(pk&&!pk.hero[state]&&HERO_FB[state])state=HERO_FB[state];
  if(pk&&!pk.hero[state])state='idle';
  // frames that carry their own squash/stretch skip the code deformation
- const own=pk&&(state==='squash'||state==='jump'||state==='run1'||state==='run2');
+ const hsd=pk&&pk.m.hero.states[state],own=!!pk&&(state==='squash'||!!(hsd&&hsd.bw&&(Math.abs(hsd.bw-pk.m.hero.bodyW)>2||Math.abs(hsd.bh-pk.m.hero.bodyH)>2)));
  let sx=(own?1:1+0.32*g.duck)*(1+(1-g.flat)*0.7),sy=(own?1:(1-0.5*g.duck)*h.sq)*g.flat;
  if(g.jumpT>=0&&!own){const st=g.jumpT/JUMP<0.5?0.12:-0.05;sy*=1+st;sx*=1-st*0.7;}
  if(g.state==='finale'&&g.finT<0.35&&!own)sx*=1+(1-h.sq)*0.6;
