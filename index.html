@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Шеф, нет!</title>
-<meta name="claude:search" content="Браузерный прототип мобильного раннера «Шеф, нет!» с тремя стилями графики: пластилин, мультяшный контур и реалистичный шеф против мультяшного пельменя. Игрок управляет пельменем, который бежит по кухонной стойке к шефу и свайпами уворачивается от тесака, ножей и скалки; попадание отрезает от пельменя кусок. Короткие уровни с одинаковыми правилами, чтобы сравнить стили вживую. Похоже на гиперказуальный раннер и ритм-игру с боссом.">
+<meta name="claude:search" content="Браузерный прототип мобильного раннера «Шеф, нет!» в пластилиновом стиле покадровой анимации. Игрок управляет пельменем, который бежит по кухонной стойке к шефу и свайпами уворачивается от тесака, ножей и скалки; попадание отрезает от пельменя кусок. Пять коротких уровней в разных кухнях, каждый добавляет новую атаку, в конце шеф-босс. Похоже на гиперказуальный раннер и ритм-игру с боссом.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
@@ -21,15 +21,18 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 36px;display:grid;grid-temp
 .stage{position:relative;width:min(calc(100vw - 32px),calc((100svh - 120px)*9/16),470px);aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#140906;box-shadow:0 0 0 8px #1c0b06,0 26px 60px rgba(40,5,0,.45);margin:8px}
 canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 20px;text-align:center;color:#fff6ea;background:linear-gradient(180deg,rgba(18,6,3,.1),rgba(18,6,3,.72) 38%,rgba(18,6,3,.9))}
-.logo{font:800 42px/1 Unbounded,Rubik,sans-serif;color:#fff3dc;text-shadow:0 4px 0 #c8321f}
+.logo{font:800 38px/1 Unbounded,Rubik,sans-serif;color:#fff3dc;text-shadow:0 4px 0 #c8321f}
 .sub{margin:0;max-width:30ch;color:#ffe6cf}
-.lvls{display:grid;gap:10px;width:100%;max-width:350px}
-.lv{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;min-height:76px;padding:8px 14px 8px 8px;border:0;border-radius:16px;background:#fff3e0;color:#200d07;font:inherit;cursor:pointer;transition:transform .12s}
+.lvls{display:grid;gap:8px;width:100%;max-width:350px}
+.lv{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;min-height:60px;padding:6px 14px 6px 6px;border:0;border-radius:16px;background:#fff3e0;color:#200d07;font:inherit;cursor:pointer;transition:transform .12s}
 .lv:hover{transform:translateY(-2px)}
-.lv img{width:54px;height:72px;border-radius:10px;object-fit:cover;background:#e6c9a8;display:block}
+.lv img{width:42px;height:56px;border-radius:9px;object-fit:cover;background:#e6c9a8;display:block}
+.lv[disabled]{cursor:default;opacity:.55;transform:none}
+.lv[disabled] img{filter:grayscale(1)}
+.lk{font-size:13px;color:#6b3a28;white-space:nowrap}
 .lv b{display:block;font-size:16px;line-height:1.2}
 .lv small{display:block;font-size:13px;line-height:1.3;color:#6b3a28}
-.lv .ld{color:#b0531f}
+.ld{color:#ffd9c0;font-size:13px;min-height:1em}
 .st{color:#e0a800;font-size:17px;letter-spacing:1px;white-space:nowrap}
 .st i{font-style:normal;color:#dcc6ad}
 .hint{font-size:13px;color:#ffd9c0;margin:0}
@@ -56,11 +59,6 @@ aside{display:grid;gap:16px;max-width:520px;padding-top:8px}
 .moves small{color:var(--cardsub);font-size:14px}
 kbd{font:700 16px Rubik,sans-serif;min-width:38px;height:34px;display:inline-grid;place-items:center;border-radius:9px;background:var(--ink);color:var(--card);padding:0 8px}
 .note{font-size:15px;color:var(--cardsub);margin:14px 0 0}
-.styles{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.styles li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
-.styles img{width:48px;height:64px;border-radius:9px;object-fit:cover;display:block}
-.styles small{display:block;color:var(--cardsub);font-size:14px;line-height:1.35}
-.check{margin:12px 0 0;padding-left:20px;display:grid;gap:6px}
 .foot{font-size:13px;color:var(--sub);margin:0}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px;padding-top:2px}aside{width:100%}}
 </style>
@@ -68,7 +66,7 @@ kbd{font:700 16px Rubik,sans-serif;min-width:38px;height:34px;display:inline-gri
 <body>
 <header>
   <h1>Шеф, нет!</h1>
-  <p>Три стиля графики в одной игре. Правила и темп везде одинаковые — сравни, какой живее.</p>
+  <p>Пельмень против шефа. Пять кухонь, каждая злее предыдущей.</p>
 </header>
 <main>
   <div class="stage" id="stage">
@@ -77,6 +75,7 @@ kbd{font:700 16px Rubik,sans-serif;min-width:38px;height:34px;display:inline-gri
       <div class="logo">Шеф, нет!</div>
       <p class="sub">Ты — пельмень. Впереди — шеф с тесаком. Добеги до него целым.</p>
       <div class="lvls" id="lvls"></div>
+      <small class="ld" id="ld"></small>
       <p class="hint">Свайпы ← → ↑ ↓ · на клавиатуре стрелки или WASD</p>
     </div>
     <div class="ov" id="res" hidden>
@@ -84,7 +83,7 @@ kbd{font:700 16px Rubik,sans-serif;min-width:38px;height:34px;display:inline-gri
       <div class="stars" id="r-stars"></div>
       <p id="r-line"></p>
       <div class="row">
-        <button class="btn" id="r-next">Следующий стиль</button>
+        <button class="btn" id="r-next">Дальше</button>
         <button class="btn ghost" id="r-again">Ещё раз</button>
         <button class="btn ghost" id="r-menu">Меню</button>
       </div>
@@ -101,31 +100,18 @@ kbd{font:700 16px Rubik,sans-serif;min-width:38px;height:34px;display:inline-gri
   </div>
   <aside>
     <div class="card">
-      <h2>Сравни три стиля</h2>
-      <ul class="styles">
-        <li><img src="art/clay/thumb.webp" alt=""><span><b>Пластилин</b><small>Лепка, отпечатки пальцев, тёплый свет. Шеф двигается рывками, как в покадровой анимации.</small></span></li>
-        <li><img src="art/cartoon/thumb.webp" alt=""><span><b>Мультяшный контур</b><small>Плоский цвет и толстая обводка. Самый читаемый на маленьком экране.</small></span></li>
-        <li><img src="art/contrast/thumb.webp" alt=""><span><b>Реальный шеф</b><small>Фотореалистичный шеф и кухня против мультяшного пельменя.</small></span></li>
-      </ul>
-      <ol class="check">
-        <li>Где удар читается быстрее всего?</li>
-        <li>Где смешнее отрезанный кусок?</li>
-        <li>Какой стиль хочется показать друзьям?</li>
-      </ol>
-    </div>
-    <div class="card">
       <h2>Как играть</h2>
       <ul class="moves">
         <li><span class="chip r"></span><span><b>Рубка</b><small>Красная дорожка — туда упадёт тесак</small></span><kbd>← →</kbd></li>
         <li><span class="chip y"></span><span><b>Подрез и скалка</b><small>Жёлтая полоса по столу — прыгай</small></span><kbd>↑</kbd></li>
         <li><span class="chip b"></span><span><b>Взмах</b><small>Голубая полоса в воздухе — пригнись</small></span><kbd>↓</kbd></li>
       </ul>
-      <p class="note">Попадание отрезает кусок. Меньше 20% — проигрыш. Увернулся в последний миг — замедление и «на волоске». Удары падают в такт музыке.</p>
+      <p class="note">Попадание отрезает кусок. Меньше 20% — проигрыш. Увернулся в последний миг — замедление и «на волоске». Удары падают в такт музыке. Каждая кухня добавляет новую атаку; следующая открывается, когда добежишь до шефа.</p>
     </div>
-    <p class="foot">Графика сгенерирована через Codex, звук нарисован кодом. Звёзды хранятся в этом браузере.</p>
+    <p class="foot">Пластилиновая графика сгенерирована через Codex, звук нарисован кодом. Звёзды и открытые уровни хранятся в этом браузере.</p>
   </aside>
 </main>
-<script src="art/packs.js?v=3"></script>
+<script src="art/packs.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -140,12 +126,14 @@ const ro=new ResizeObserver(resize);ro.observe(cv);
 const P=(x,y,z)=>{const s=U0*CAMD/Math.max(0.3,z+CAMD);return{x:W/2+x*s,y:HY+(CAMH-y)*s,s};};
 
 const FPAL={wall:'#23585c',line:'#2c686d',floor:'#102626',wood:'#cf9052',woodD:'#94592b',scarf:'#d8402c',stache:'#3a2215',lamp:'255,205,120',skin:'#efc29a'};
-const STY=[
- {id:'clay',name:'Пластилин',sub:'Лепка и тёплый свет',root:0,step:12},
- {id:'cartoon',name:'Мультяшный контур',sub:'Плоский цвет, толстая обводка',root:-2,step:0},
- {id:'contrast',name:'Реальный шеф',sub:'Фото-шеф и мультяшный пельмень',root:3,step:0}
+const PACK='clay';
+const LEVELS=[
+ {name:'Кухня',sub:'Только тесак — разомнись',bpm:96,secs:30,dist:200,mix:{chop:1},gap:[2.5,2],intro:['chop'],root:0},
+ {name:'Кладовая',sub:'Шеф подрезает — прыгай',bpm:100,secs:34,dist:240,mix:{chop:3,sweep:2},gap:[2.5,1.5],intro:['sweep'],root:-2},
+ {name:'Горячий цех',sub:'Взмахи ножом — пригибайся',bpm:106,secs:38,dist:280,mix:{chop:3,sweep:2,slash:2},gap:[2.5,1.5],intro:['slash'],root:3},
+ {name:'Пекарня',sub:'Скалка и двойная рубка',bpm:110,secs:42,dist:320,mix:{chop:3,sweep:1,slash:1,pin:2,double:2},gap:[2,1.5],intro:['pin','double'],root:-4},
+ {name:'Логово шефа',sub:'Шеф в ярости. Всё сразу',bpm:116,secs:48,dist:400,mix:{chop:3,sweep:2,slash:2,pin:2,double:2,combo:2},gap:[2,1],intro:['combo'],root:1,boss:true}
 ];
-const RULES={bpm:106,secs:40,dist:300,mix:{chop:4,sweep:2,slash:2,pin:2,double:1},gap:[2.5,1.5]};
 const LABEL={chop:'Рубка — уйди вбок',double:'Двойная рубка — ищи свободную дорожку',combo:'Серия — беги за ножом',sweep:'Подрез — прыгай ↑',slash:'Взмах — пригнись ↓',pin:'Скалка — прыгай ↑'};
 const DCOL=['#2f6b3a','#6b3a1f','#8a1f1f','#c48a1a','#3a4f7a','#5b2a5e'];
 const DECOR_H={bottle:1.0,jar:0.6,bowl:0.4,mill:0.9,cup:0.4};
@@ -160,21 +148,24 @@ const kept=cs=>{let k=0;for(const p of SAMP)if(keepP(p,cs))k++;return k;};
 const PK={},LOAD={};
 function mips(im){const out=[];let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,src=im;for(let i=0;i<5;i++){const c=document.createElement('canvas');c.width=Math.max(4,Math.round(w));c.height=Math.max(4,Math.round(h));c.getContext('2d').drawImage(src,0,0,c.width,c.height);out.push(c);src=c;w/=2;h/=2;}return out;}
 function loadPacks(){
- const all=window.PACKS||{};
- for(const st of STY){
-  const m=all[st.id];if(!m){LOAD[st.id]=-1;showLoad(st.id);continue;}
-  const base='art/'+st.id+'/',jobs=[],p={m,chef:{},hero:{},props:{}};
-  const add=(obj,key,file)=>{if(!file)return;const im=new Image();jobs.push(new Promise(r=>{im.onload=()=>{obj[key]=im;r();};im.onerror=()=>r();}));im.src=base+file+(window.PACKS_VER?'?v='+window.PACKS_VER:'');};
-  if(m.wall)add(p,'wall',m.wall.file);if(m.counter)add(p,'counter',m.counter.file);
-  for(const k in (m.chef&&m.chef.poses)||{})add(p.chef,k,m.chef.poses[k].file);
-  for(const k in (m.hero&&m.hero.states)||{})add(p.hero,k,m.hero.states[k].file);
-  for(const k in m.props||{})add(p.props,k,m.props[k].file);
-  let done=0;LOAD[st.id]=0;
-  jobs.forEach(j=>j.then(()=>{done++;LOAD[st.id]=done/jobs.length;showLoad(st.id);}));
-  Promise.all(jobs).then(()=>{if(p.counter)p.mips=mips(p.counter);p.ok=!!(p.chef.idle&&p.hero.idle);PK[st.id]=p.ok?p:null;LOAD[st.id]=p.ok?1:-1;showLoad(st.id);});
- }
+ const all=window.PACKS||{},id=PACK,m=all[id];
+ if(!m){LOAD[id]=-1;showLoad();return;}
+ const base='art/'+id+'/',jobs=[],tex={},p={m,chef:{},hero:{},props:{},levels:[]};
+ const add=(obj,key,file)=>{if(!file)return;const im=new Image();jobs.push(new Promise(r=>{im.onload=()=>{obj[key]=im;r();};im.onerror=()=>r();}));im.src=base+file+(window.PACKS_VER?'?v='+window.PACKS_VER:'');};
+ const lv=m.levels&&m.levels.length?m.levels:[{wall:m.wall,counter:m.counter,palette:{}}];
+ for(const l of lv)for(const k of ['wall','counter'])if(l[k]&&!(l[k].file in tex)){tex[l[k].file]=null;add(tex,l[k].file,l[k].file);}
+ for(const k in (m.chef&&m.chef.poses)||{})add(p.chef,k,m.chef.poses[k].file);
+ for(const k in (m.hero&&m.hero.states)||{})add(p.hero,k,m.hero.states[k].file);
+ for(const k in m.props||{})add(p.props,k,m.props[k].file);
+ let done=0;LOAD[id]=0;
+ jobs.forEach(j=>j.then(()=>{done++;LOAD[id]=done/jobs.length;showLoad();}));
+ Promise.all(jobs).then(()=>{
+  const mp={};
+  p.levels=lv.map(l=>{const c=l.counter&&tex[l.counter.file];if(c&&!mp[l.counter.file])mp[l.counter.file]=mips(c);return{wall:l.wall&&tex[l.wall.file],mips:c?mp[l.counter.file]:null,pal:Object.assign({},m.palette,l.palette||{})};});
+  p.ok=!!(p.chef.idle&&p.hero.idle);PK[id]=p.ok?p:null;LOAD[id]=p.ok?1:-1;showLoad();
+ });
 }
-function showLoad(id){const e=$('ld-'+id);if(!e)return;const v=LOAD[id];e.textContent=v===undefined||v===1?'':v<0?'графика не готова — рисуется кодом':'загрузка '+Math.round(v*100)+'%';}
+function showLoad(){const e=$('ld');if(!e)return;const v=LOAD[PACK];e.textContent=v===undefined||v===1?'':v<0?'графика не загрузилась — рисуется кодом':'загрузка '+Math.round(v*100)+'%';}
 
 /* ---------- audio ---------- */
 let AC=null,MG=null,NB=null,muted=false;
@@ -203,14 +194,16 @@ const SFX={
 /* ---------- state ---------- */
 let G=null;
 const best={};
-try{Object.assign(best,JSON.parse(localStorage.getItem('chef-no-best-v2')||'{}'));}catch(e){}
-function save(){try{localStorage.setItem('chef-no-best-v2',JSON.stringify(best));}catch(e){}}
+try{Object.assign(best,JSON.parse(localStorage.getItem('chef-no-v3')||'{}'));}catch(e){}
+function save(){try{localStorage.setItem('chef-no-v3',JSON.stringify(best));}catch(e){}}
+const unlocked=i=>i===0||(best['L'+i]||0)>0;
 function decor(z){const side=Math.random()<0.5?-1:1,k=['bottle','bottle','jar','bowl','mill','cup'];return{z,x:side*(1.72+Math.random()*0.12),k:k[rnd(k.length)],c:DCOL[rnd(DCOL.length)],h:0.75+Math.random()*0.45};}
 function mk(li,state){
- const st=STY[li],L=Object.assign({},RULES,st,{pal:FPAL}),pk=PK[st.id]||null,dec=[];
+ const L=Object.assign({},LEVELS[li],{pal:FPAL,id:'L'+(li+1),step:12}),pk=PK[PACK]||null,dec=[];
+ const lv=pk?pk.levels[Math.min(li,pk.levels.length-1)]:null;
  for(let z=-1.2;z<Z0-0.6;z+=0.9+Math.random()*0.9)dec.push(decor(z));
  if(pk){const hm=pk.m.hero;makeSamp(clamp(2*hm.bodyH/hm.bodyW,0.5,1.4));}else makeSamp(0.95);
- return{li,L,pk,state,t:0,beat:0,half:-1,bpm:L.bpm,prog:0,zc:Z0,atk:[],next:4,count:0,fx:[],pops:[],msg:null,near:0,hits:0,scroll:0,decor:dec,shake:0,slow:0,flash:0,finT:0,overT:0,
+ return{li,L,pk,lv,state,t:0,lseen:{},intro:L.intro.slice(),beat:0,half:-1,bpm:L.bpm,prog:0,zc:Z0,atk:[],next:4,count:0,fx:[],pops:[],msg:null,near:0,hits:0,scroll:0,decor:dec,shake:0,slow:0,flash:0,finT:0,overT:0,
   cuts:[],flat:1,integ:1,lane:0,x:0,jumpT:-1,jumpStart:-9,duck:0,duckT:-9,duckHeld:false,duckUntil:0,left:{'-1':-9,'0':-9,'1':-9},hurtT:-9,sweatT:-9,mood:0,pulse:0,base:0,baseT:0,flags:{},hp:{x:W/2,y:H*0.8,R:30},pose:'idle',poseT:0};
 }
 const jumpH=()=>{if(G.jumpT<0)return 0;const u=G.jumpT/JUMP;return 1.3*4*u*(1-u);};
@@ -221,7 +214,7 @@ const faceY=()=>G.pk?CHEF_H*0.48:4.0;
 function pick(mix){let tot=0;for(const k in mix)tot+=mix[k];let r=Math.random()*tot;for(const k in mix){r-=mix[k];if(r<=0)return k;}return 'chop';}
 function spawn(b){
  const g=G,L=g.L,lanes=[-1,0,1],hl=g.lane;let type=pick(L.mix),last=b+2;
- if(g.count===0&&!seen.chop)type='chop';else if(g.count===1&&!seen.sweep)type='sweep';
+ if(g.intro.length&&g.count>0)type=g.intro.shift();else if(g.count===0)type='chop';
  const add=o=>{const a=Object.assign({start:b,done:false,st:0},o);g.atk.push(a);return a;};
  let a;
  if(type==='chop')a=add({type,lane:g.count===0||Math.random()<0.7?hl:lanes[rnd(3)],strike:b+2});
@@ -229,7 +222,9 @@ function spawn(b){
  else if(type==='combo'){const seq=Math.random()<0.5?[-1,0,1]:[1,0,-1];seq.forEach((l,i)=>{a=add({type:'chop',lane:l,strike:b+2+i*0.5});});last=b+3;}
  else if(type==='pin'){a=add({type,strike:b+4,z0:g.zc-0.3});last=b+4;}
  else a=add({type,strike:b+2,side:Math.random()<0.5?-1:1});
- if((seen[type]||0)<2){seen[type]=(seen[type]||0)+1;a.label=LABEL[type];}
+ g.lseen[type]=(g.lseen[type]||0)+1;
+ if((L.intro.includes(type)&&g.lseen[type]<=2)||!seen[type])a.label=LABEL[type];
+ seen[type]=1;
  SFX.tick();g.count++;
  const gap=Math.round(lerp(L.gap[0],L.gap[1],g.prog)*2)/2;
  g.next=Math.max(b+1,Math.ceil(last+gap-2));
@@ -292,14 +287,17 @@ cv.addEventListener('pointerup',endSw);cv.addEventListener('pointercancel',endSw
 /* ---------- overlays ---------- */
 const stars=n=>[1,2,3].map(i=>i<=n?'★':'<i>★</i>').join('');
 function ov(id){for(const o of['menu','res','pause'])$(o).hidden=o!==id;$('b-pause').hidden=!(G&&G.state==='play'&&!id);}
-function renderMenu(){$('lvls').innerHTML=STY.map((l,i)=>`<button class="lv" data-i="${i}"><img src="art/${l.id}/thumb.webp" alt=""><span><b>${l.name}</b><small>${l.sub}</small><small class="ld" id="ld-${l.id}"></small></span><span class="st">${stars(best[l.id]||0)}</span></button>`).join('');STY.forEach(s=>showLoad(s.id));}
-function start(i){ain();G=mk(i,'play');banner(G.L.name);ov(null);}
-function toMenu(){renderMenu();G=mk(G?G.li:0,'menu');ov('menu');}
+function renderMenu(){$('lvls').innerHTML=LEVELS.map((l,i)=>{const op=unlocked(i);return`<button class="lv" data-i="${i}"${op?'':' disabled'}><img src="art/${PACK}/thumb-${i+1}.webp" alt=""><span><b>${i+1}. ${l.name}</b><small>${op?l.sub:'Пройди «'+LEVELS[i-1].name+'»'}</small></span>${op?`<span class="st">${stars(best['L'+(i+1)]||0)}</span>`:'<span class="lk">закрыто</span>'}</button>`;}).join('');showLoad();}
+function start(i){ain();G=mk(i,'play');banner(G.L.boss?'Шеф в ярости!':G.L.name);ov(null);}
+function toMenu(){renderMenu();G=mk(lastOpen(),'menu');ov('menu');}
 function togglePause(){if(!G)return;if(G.state==='play'){G.state='paused';ov('pause');}else if(G.state==='paused'){G.state='play';ov(null);}}
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;};
 function showRes(won,st){
  const g=G,pct=Math.round(g.integ*100),cuts=g.cuts.length+(g.flat<1?1:0);
- $('r-title').textContent=won?'Бонк! Шеф повержен':'Фарш.';
+ const lastL=g.li===LEVELS.length-1;
+ $('r-title').textContent=won?(lastL?'Шеф повержен окончательно!':'Бонк! Шеф повержен'):'Фарш.';
+ const nx=$('r-next');nx.hidden=!won||lastL;if(!nx.hidden)nx.textContent='Дальше: '+LEVELS[g.li+1].name;
+ $('r-again').className=won&&!lastL?'btn ghost':'btn';
  $('r-stars').innerHTML=won?[1,2,3].map(i=>`<span class="${i<=st?'on':''}">★</span>`).join(''):'';
  $('r-stars').hidden=!won;
  let line;
@@ -309,8 +307,9 @@ function showRes(won,st){
  ov('res');
 }
 function win(){const g=G,pc=Math.round(g.integ*100),st=pc>=85?3:pc>=60?2:1;best[g.L.id]=Math.max(best[g.L.id]||0,st);save();SFX.win();showRes(true,st);}
-$('lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)start(+b.dataset.i);});
-$('r-next').addEventListener('click',()=>start((G.li+1)%STY.length));
+function lastOpen(){let i=0;while(i<LEVELS.length-1&&unlocked(i+1))i++;return i;}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)start(+b.dataset.i);});
+$('r-next').addEventListener('click',()=>start(Math.min(G.li+1,LEVELS.length-1)));
 $('r-again').addEventListener('click',()=>start(G.li));
 $('r-menu').addEventListener('click',toMenu);
 $('p-go').addEventListener('click',togglePause);
@@ -381,10 +380,10 @@ const propW=(pk,key)=>{const sd=pk.m.props[key];return sd?sd.w:1;};
 
 /* ---------- world ---------- */
 function drawWorld(){
- const g=G,pk=g.pk,pl=g.L.pal,zc=g.zc,pal=pk?pk.m.palette:null;
+ const g=G,pk=g.pk,pl=g.L.pal,zc=g.zc,lv=g.lv,pal=lv?lv.pal:null;
  ctx.fillStyle=pal?pal.floor:pl.floor;ctx.fillRect(0,0,W,H);
  const wb=P(0,-1.3,zc+3).y;
- if(pk&&pk.wall){const im=pk.wall,sc=Math.max(W/im.naturalWidth,wb/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;ctx.drawImage(im,(W-w)/2,wb-h,w,h);
+ if(lv&&lv.wall){const im=lv.wall,sc=Math.max(W/im.naturalWidth,wb/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;ctx.drawImage(im,(W-w)/2,wb-h,w,h);
   const gl=ctx.createRadialGradient(W/2,0,10,W/2,0,W*0.9);gl.addColorStop(0,`rgba(${pal.lamp||'255,205,120'},${0.05+0.13*g.pulse})`);gl.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gl;ctx.fillRect(0,0,W,wb);
  }else{
   ctx.fillStyle=pl.wall;ctx.fillRect(0,0,W,wb);
@@ -415,7 +414,7 @@ function drawWorld(){
  // counter
  for(const s of [-1,1])poly([P(2*s,0,ZN),P(2*s,0,zc-LD),P(2*s,-1.3,zc-LD),P(2*s,-1.3,ZN)],pal?pal.counterSide:pl.woodD);
  const far=P(0,0,zc);
- if(pk&&pk.mips)drawCounterTex(pk);
+ if(lv&&lv.mips)drawCounterTex(lv);
  else{
   const tg=ctx.createLinearGradient(0,far.y,0,H);tg.addColorStop(0,shade(pl.wood,-0.3));tg.addColorStop(0.35,pl.wood);tg.addColorStop(1,shade(pl.wood,0.08));
   poly([P(-2,0,ZN),P(2,0,ZN),P(2,0,zc),P(-2,0,zc)],tg);
@@ -430,47 +429,59 @@ function drawWorld(){
  poly([P(-2,0,ZN),P(2,0,ZN),P(2,0,zc),P(-2,0,zc)],fog);
  ctx.strokeStyle=pal?pal.counterEdge:shade(pl.wood,0.25);ctx.lineWidth=2;seg(P(-2,0,zc),P(2,0,zc));
 }
-function drawCounterTex(pk){
- const g=G,zc=g.zc,top=Math.max(0,P(0,0,zc).y),period=3.2,step=1.5,t0=pk.mips[0];
+function drawCounterTex(lv){
+ const g=G,zc=g.zc,top=Math.max(0,P(0,0,zc).y),period=3.2,step=1.5,M=lv.mips,t0=M[0];
  for(let y=top;y<H;y+=step){
   const s=(y-HY)/CAMH;if(s<=0.5)continue;
   const z=U0*CAMD/s-CAMD,s2=(y+step-HY)/CAMH,z2=U0*CAMD/s2-CAMD;
   const rows=(z-z2)/period*t0.height;
-  let lv=0;while(lv<pk.mips.length-1&&rows>2**(lv+1))lv++;
-  const t=pk.mips[lv],v=Math.min(t.height-1,Math.floor(((((z+g.scroll)/period)%1)+1)%1*t.height));
+  let k=0;while(k<M.length-1&&rows>2**(k+1))k++;
+  const t=M[k],v=Math.min(t.height-1,Math.floor(((((z+g.scroll)/period)%1)+1)%1*t.height));
   ctx.drawImage(t,0,v,t.width,1,W/2-2*s,y,4*s,step+0.7);
  }
 }
 
 /* ---------- chef ---------- */
+// stop-motion: frames change on 12 fps steps, the model "boils" (tiny hand-made jitter) on twos
+const hsh=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};
+function boil(k,amt){const g=G;if(RM||!g.pk||!g.L.step)return 0;return(hsh(k,Math.floor(g.t*6))-0.5)*2*amt;}
+function atkPose(g,a,rec){
+ const d=a.type==='chop'?(a.lane<0?-1:1):(a.side||1);
+ if(a.type==='chop'){const p=clamp((g.beat-a.start)/(a.strike-a.start));return{pose:rec?'chop':p<0.35?'windup':'raise',flip:d<0,a};}
+ if(a.type==='sweep'||a.type==='slash')return{pose:rec?'swing':'knife',flip:d<0,a};
+ return{pose:'push',flip:false,a};
+}
 function chefState(){
- const g=G;
+ const g=G,calm=g.L.boss?'angry':'idle';
  if(g.state==='finale'&&g.finT>1)return{pose:'dizzy',flip:false};
  if(g.state==='over')return{pose:'laugh',flip:false};
- if(g.state!=='play')return{pose:'idle',flip:false};
+ if(g.state!=='play')return{pose:calm,flip:false};
  let imm=null,rec=null;
  for(const a of g.atk){if(!a.done){if(!imm||a.strike<imm.strike)imm=a;}else if(g.t-a.st<0.3){if(!rec||a.st>rec.st)rec=a;}}
- const a=rec||imm;
- if(a){
-  const d=a.type==='chop'?(a.lane<0?-1:1):(a.side||1);
-  if(a.type==='chop')return{pose:rec?'chop':'raise',flip:d<0,a};
-  if(a.type==='sweep'||a.type==='slash')return{pose:rec?'swing':'knife',flip:d<0,a};
-  if(a.type==='pin')return{pose:'push',flip:false,a};
- }
+ if(rec)return atkPose(g,rec,true);
+ if(g.t-g.sweatT<0.6)return{pose:'surprise',flip:false};
+ if(imm)return atkPose(g,imm,false);
  if(g.mood>0)return{pose:'laugh',flip:false};
- return{pose:'idle',flip:false};
+ return{pose:calm,flip:false};
 }
+const POSE_FB={windup:'raise',surprise:'idle',angry:'idle'};
+const POSE_ALT={idle:['idle2',0.55],laugh:['laugh2',0.17],dizzy:['dizzy2',0.25],angry:['angry2',0.3]};
 function drawChefSprite(){
  const g=G,pk=g.pk,cm=pk.m.chef,b=P(0,0,g.zc),s=b.s,T=ta();
- const cs=chefState();let pose=cs.pose;if(!pk.chef[pose])pose='idle';
- if(pose!==g.pose){g.pose=pose;g.poseT=g.t;}
+ const cs=chefState();let pose=cs.pose;
+ if(!pk.chef[pose])pose=POSE_FB[pose]||'idle';if(!pk.chef[pose])pose='idle';
+ if(cs.pose!==g.pose){g.pose=cs.pose;g.poseT=g.t;}
+ const alt=POSE_ALT[pose],shown=alt&&pk.chef[alt[0]]&&Math.floor((g.t-g.poseT)/alt[1])%2?alt[0]:pose;
  const popk=1+0.05*Math.max(0,1-(g.t-g.poseT)/0.12);
- const sc=CHEF_H*s/cm.heightPx*popk,laugh=pose==='laugh',dizzy=pose==='dizzy';
- const x=b.x+Math.sin(T*1.6)*s*0.07,y=b.y-(g.pulse*0.06+(laugh?Math.abs(Math.sin(T*14))*0.1:0))*s;
- ctx.save();ctx.translate(x,y);if(dizzy)ctx.rotate(Math.sin(T*5)*0.05);ctx.scale(1,1+0.012*Math.sin(T*2.4));
- spr(pk,'chef',pose,0,0,sc,cs.flip);
+ const sc=CHEF_H*s/cm.heightPx*popk*(1+boil(3,0.006)),laugh=pose==='laugh',dizzy=pose==='dizzy';
+ const x=b.x+Math.sin(T*1.6)*s*0.07+boil(1,0.025)*s,y=b.y-(g.pulse*0.06+(laugh?Math.abs(Math.sin(T*14))*0.1:0))*s;
+ ctx.save();ctx.translate(x,y);ctx.rotate((dizzy?Math.sin(T*5)*0.05:0)+boil(2,0.006));ctx.scale(1,1+0.012*Math.sin(T*2.4));
+ spr(pk,'chef',shown,0,0,sc,cs.flip);
  ctx.restore();
- if(g.t-g.sweatT<0.9&&!dizzy){const sx=x+0.85*s,sy=y-CHEF_H*0.56*s;ctx.fillStyle='#8fd9ff';ctx.beginPath();ctx.moveTo(sx,sy-s*0.35);ctx.quadraticCurveTo(sx+s*0.2,sy,sx,sy+s*0.05);ctx.quadraticCurveTo(sx-s*0.2,sy,sx,sy-s*0.35);ctx.fill();}
+ if(g.t-g.sweatT<0.9&&!dizzy&&!pk.chef.surprise){const sx=x+0.85*s,sy=y-CHEF_H*0.56*s;ctx.fillStyle='#8fd9ff';ctx.beginPath();ctx.moveTo(sx,sy-s*0.35);ctx.quadraticCurveTo(sx+s*0.2,sy,sx,sy+s*0.05);ctx.quadraticCurveTo(sx-s*0.2,sy,sx,sy-s*0.35);ctx.fill();}
+ if(g.L.boss&&!dizzy&&g.state!=='menu'){ // steam from the boss's ears, in stop-motion steps
+  for(let i=0;i<4;i++){const ph=((T*0.9+i/4)%1),d=i%2?1:-1,px=x+d*(1.05+ph*0.5)*s,py=y-(CHEF_H*0.5+ph*1.3)*s;ctx.fillStyle=`rgba(255,246,236,${0.55*(1-ph)})`;circ(px,py,(0.16+ph*0.32)*s);ctx.fill();}
+ }
  if(dizzy){
   ctx.fillStyle='#ffd34d';for(let i=0;i<3;i++){const a=T*4+i*2.1;star(x+Math.cos(a)*1.3*s,y-CHEF_H*0.6*s+Math.sin(a)*0.3*s,0.3*s);}
   const u=Math.min(1,(g.finT-1)/0.9);
@@ -527,7 +538,7 @@ function drawChef(){
  if(a){
   const d=cs.flip?-1:1,set=xy=>{if(d<0)L=xy;else R=xy;return xy;};
   if(cs.pose==='chop')tool={k:'down',h:set([d*0.95,-0.7])};
-  else if(cs.pose==='raise')tool={k:'up',h:set([d*2.05,-5.3])};
+  else if(cs.pose==='raise'||cs.pose==='windup')tool={k:'up',h:set([d*2.05,-5.3])};
   else if(cs.pose==='knife'||cs.pose==='swing'){const y=a.type==='sweep'?-0.9:-3.1;tool=cs.pose==='swing'?{k:'knife',h:set([-d*1.3,y]),pd:-d}:{k:'knife',h:set([d*3,y]),pd:-d};}
   else if(cs.pose==='push'){L=[-0.85,-0.9];R=[0.85,-0.9];}
  }
@@ -645,9 +656,21 @@ function drawDumpling(g){
  if(hurt||dead){ctx.fillStyle='#5a2a1a';ctx.beginPath();ctx.ellipse(0,-0.26,0.07,0.09,0,0,TAU);ctx.fill();}
  else{ctx.beginPath();ctx.arc(0,-0.34,0.1,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}
 }
+const RUN_Y=[0,0.035,0.085,0.055];
+function heroState(){
+ const g=G;
+ if(g.state==='over')return'dead';
+ if(g.t-g.hurtT<0.6)return'hurt';
+ if(g.state==='finale'){const t=g.finT;return t<0.35?'squash':t<1.05?'win':'idle';}
+ if(g.duck>0.5)return'squash';
+ if(g.jumpT>=0)return'jump';
+ if(g.t-g.sweatT<0.5)return'phew';
+ if(g.state==='play')return'run'+(1+Math.floor(g.t*12)%4);
+ return'idle';
+}
 function heroPos(){
  const g=G,T=ta();let x=g.x,y=jumpH(),z=0,rot=(g.lane-g.x)*0.35,sq=1;
- if(g.state==='play'&&g.jumpT<0&&g.duck<0.1)y+=Math.abs(Math.sin(T*10))*0.07;
+ if(g.state==='play'&&g.jumpT<0&&g.duck<0.1)y+=g.pk&&g.pk.hero.run1?RUN_Y[Math.floor(g.t*12)%4]:Math.abs(Math.sin(T*10))*0.07;
  if(g.state==='menu')y+=Math.abs(Math.sin(T*4))*0.05;
  if(g.state==='finale'){
   const t=g.finT,zc=g.zc,fy=faceY();
@@ -663,14 +686,16 @@ function drawHero(){
  const g=G,h=heroPos(),gp=P(h.x,0,h.z),p=P(h.x,h.y,h.z),R=0.46*p.s*(g.state==='finale'?1+0.35*Math.min(1,g.finT/0.6):1);
  g.hp={x:p.x,y:p.y,R};
  ctx.fillStyle='rgba(25,8,0,.3)';ctx.beginPath();ctx.ellipse(gp.x,gp.y,Math.max(R*0.25,R*(1.05-h.y*0.18)),Math.max(R*0.06,R*0.2*(1-h.y*0.15)),0,0,TAU);ctx.fill();
- const pk=g.pk,hurt=g.t-g.hurtT<0.6,dead=g.state==='over';
- let state=dead?'dead':hurt?'hurt':g.duck>0.5?'squash':'idle';
+ const pk=g.pk;
+ let state=heroState();
+ if(pk&&!pk.hero[state])state=state==='squash'||state==='hurt'||state==='dead'?state:'idle';
  if(pk&&!pk.hero[state])state='idle';
- const useSq=pk&&state==='squash';
- let sx=(useSq?1:1+0.32*g.duck)*(1+(1-g.flat)*0.7),sy=(useSq?1:1-0.5*g.duck)*g.flat*h.sq;
- if(g.jumpT>=0){const st=g.jumpT/JUMP<0.5?0.12:-0.05;sy*=1+st;sx*=1-st*0.7;}
- if(g.state==='finale'&&g.finT<0.35)sx*=1+(1-h.sq)*0.6;
- if(pk){drawHeroSprite(pk,state,p,R,h.rot,sx,sy);return;}
+ // frames that carry their own squash/stretch skip the code deformation
+ const own=pk&&(state==='squash'||state==='jump'||state==='run1'||state==='run2');
+ let sx=(own?1:1+0.32*g.duck)*(1+(1-g.flat)*0.7),sy=(own?1:(1-0.5*g.duck)*h.sq)*g.flat;
+ if(g.jumpT>=0&&!own){const st=g.jumpT/JUMP<0.5?0.12:-0.05;sy*=1+st;sx*=1-st*0.7;}
+ if(g.state==='finale'&&g.finT<0.35&&!own)sx*=1+(1-h.sq)*0.6;
+ if(pk){drawHeroSprite(pk,state,p,R,h.rot+boil(4,0.02),sx,sy);return;}
  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(h.rot);ctx.scale(R*sx,R*sy);ctx.translate(0,g.base);
  if(g.cuts.length){const poly=clipPoly(g.cuts);if(!poly.length){ctx.restore();return;}ctx.beginPath();poly.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.clip();}
  drawDumpling(g);
@@ -685,7 +710,8 @@ function drawHero(){
 }
 function drawHeroSprite(pk,state,p,R,rot,sx,sy){
  const g=G,hm=pk.m.hero,sd=hm.states[state],im=pk.hero[state],k0=hm.bodyW/2;
- let kx=k0,ky=k0;if(state==='squash'){kx=k0*1.25;ky=k0*0.55;}
+ const hu=clamp(2*hm.bodyH/hm.bodyW,0.5,1.4);let kx=k0,ky=k0;
+ if(sd.bw&&sd.bh){kx=sd.bw/2;ky=sd.bh/hu;}else if(state==='squash'){kx=k0*1.25;ky=k0*0.55;}
  const f=R/k0,dw=Math.ceil(sd.w*f*DPR)+2,dh=Math.ceil(sd.h*f*DPR)+2;
  if(HC.width<dw||HC.height<dh){HC.width=Math.max(HC.width,dw);HC.height=Math.max(HC.height,dh);}
  hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,HC.width,HC.height);
@@ -758,9 +784,9 @@ let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(G){step(dt);draw();}requestAnimationFrame(frame);}
 function boot(d){
  if(d&&d.best)for(const k in d.best)best[k]=Math.max(best[k]||0,d.best[k]|0);
- resize();renderMenu();loadPacks();G=mk(0,'menu');ov('menu');requestAnimationFrame(frame);
+ resize();renderMenu();loadPacks();G=mk(lastOpen(),'menu');ov('menu');requestAnimationFrame(frame);
 }
-setInterval(()=>{if(G&&G.state==='menu'&&!G.pk&&PK[STY[G.li].id]){G=mk(G.li,'menu');}},300);
+setInterval(()=>{if(G&&G.state==='menu'&&!G.pk&&PK[PACK]){G=mk(G.li,'menu');}},300);
 window.claude?.hot?.snapshot?.(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
